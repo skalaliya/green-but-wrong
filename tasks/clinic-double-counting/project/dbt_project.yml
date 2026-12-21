@@ -1,0 +1,21 @@
+name: clinic
+version: "1.0"
+profile: clinic
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  clinic:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  clinic:
+    raw_invoices:
+      +column_types: {service_date: date}
+    raw_invoice_lines:
+      +column_types: {amount: "decimal(10,2)"}
+    raw_clinicians:
+      +column_types: {valid_from: date, valid_to: date}
+    raw_payer_contracts:
+      +column_types: {rate: "decimal(4,2)", signed_on: date, starts_on: date, ends_on: date}

@@ -1,0 +1,16 @@
+clinician_id,specialty,valid_from,valid_to
+DR01,general,2024-01-01,
+DR02,general,2024-01-01,
+DR03,general,2024-01-01,
+DR04,general,2024-01-01,
+DR05,general,2024-01-01,
+DR06,general,2024-01-01,
+DR07,general,2024-01-01,
+DR08,general,2024-01-01,
+DR09,general,2024-01-01,
+DR10,general,2024-01-01,2026-02-08
+DR10,sports medicine,2026-02-09,
+DR11,general,2023-05-01,2025-06-30
+DR11,orthopaedics,2025-07-01,
+DR12,orthopaedics,2024-01-01,2026-03-01
+DR12,podiatry,2026-03-02,

@@ -1,0 +1,31 @@
+models:
+  - name: stg_invoices
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+  - name: stg_invoice_lines
+    columns:
+      - name: invoice_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_invoices'), field: invoice_id}
+  - name: stg_payer_contracts
+    columns:
+      - name: contract_id
+        data_tests: [unique, not_null]
+  - name: fct_revenue
+    columns:
+      - name: invoice_id
+        data_tests: [not_null]
+      - name: specialty
+        data_tests: [not_null]
+      - name: net_amount
+        data_tests: [not_null]
+  - name: monthly_clinic_revenue
+    description: Gross and net revenue for each clinic and month.
+    columns:
+      - name: clinic_month_id
+        data_tests: [unique, not_null]
+      - name: gross_revenue
+        data_tests: [not_null]

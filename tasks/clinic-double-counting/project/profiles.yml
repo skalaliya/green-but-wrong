@@ -1,0 +1,7 @@
+clinic:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: clinic.duckdb
+      threads: 2

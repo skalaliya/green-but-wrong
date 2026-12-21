@@ -1,0 +1,15 @@
+id: clinic-double-counting
+title: Clinic revenue is counted more than once
+failure: double counting
+setting: clinic appointments
+# The table the ticket asks for, and how the hidden check compares it.
+output:
+  table: monthly_clinic_revenue
+  keys: [clinic_id, revenue_month]
+  measures: [invoice_lines, gross_revenue, net_revenue]
+  tolerance: 1.00
+# Each solution is copied over the broken project. dbt stays green for all of them.
+solutions:
+  reference: {data_correct: true}
+  distinct: {data_correct: false}
+  half_fix: {data_correct: false}
