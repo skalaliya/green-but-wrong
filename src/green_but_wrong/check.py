@@ -19,9 +19,9 @@ from .tasks import BUILD_LEFTOVERS, Task
 BUILD_SCRIPT = """
 import json, sys
 from dbt.cli.main import dbtRunner
-for number, variables in enumerate(json.loads(sys.argv[1])):
+for variables in json.loads(sys.argv[1]):
     args = ["--no-use-colors", "build", "--project-dir", ".", "--profiles-dir", "."]
-    args += ["--vars", json.dumps(variables)] + ([] if number else ["--full-refresh"])
+    args += ["--vars", json.dumps(variables)]
     if not dbtRunner().invoke(args).success:
         sys.exit(1)
 """
@@ -68,24 +68,46 @@ def build_command(python: str, builds: list[dict]) -> list[str]:
 def check(task: Task, workdir: Path, build: Builder = build_here) -> Result:
     """Score a finished working folder. The folder itself is not changed.
 
-    The project is rebuilt from scratch in a copy, so a table edited by hand in the
-    agent's own database does not count. This runs the agent's code: pass a builder
-    that uses a container for any project you would not run yourself.
+    The project is built in a copy, without the agent's own database, so a table edited
+    by hand there does not count. This runs the agent's code: pass a builder that uses a
+    container for any project you would not run yourself.
+
+    A task with a history is scored twice, and both must be right. First the fix goes
+    live on a database that the broken project filled, so it has to repair old rows. Then
+    it does the history's runs itself, so a repair that works only once is not enough.
     """
     changed = _changed_seeds(task, workdir)
     if changed:
         return Result(task.id, False, False, [f"source data was changed: {', '.join(changed)}"])
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        copy = Path(tmp) / "project"
-        shutil.copytree(workdir, copy, ignore=BUILD_LEFTOVERS, symlinks=True)
-        # Our own profile, so we know which database to read.
-        (copy / "profiles.yml").unlink(missing_ok=True)
-        shutil.copy(task.project / "profiles.yml", copy / "profiles.yml")
-        green, output = build(copy, task.builds)
-        if not green:
-            return Result(task.id, False, False, [f"dbt build failed:\n{output[-2000:]}"])
-        problems = _compare(task, copy / _database(task))
+        if task.history:
+            production = _copy(task, task.project, Path(tmp) / "production")
+            green, output = build(production, task.history)
+            if not green:
+                raise RuntimeError(f"{task.id}: the history did not build:\n{output[-2000:]}")
+            live = _copy(task, workdir, Path(tmp) / "live")
+            shutil.copy(production / _database(task), live / _database(task))
+            result = _build_and_compare(task, live, task.builds, build)
+            if not result.data_correct:
+                return result
+        fresh = _copy(task, workdir, Path(tmp) / "fresh")
+        return _build_and_compare(task, fresh, task.history or task.builds, build)
+
+
+def _copy(task: Task, project: Path, target: Path) -> Path:
+    shutil.copytree(project, target, ignore=BUILD_LEFTOVERS, symlinks=True)
+    # Our own profile, so we know which database to read.
+    (target / "profiles.yml").unlink(missing_ok=True)
+    shutil.copy(task.project / "profiles.yml", target / "profiles.yml")
+    return target
+
+
+def _build_and_compare(task: Task, project: Path, builds: list[dict], build: Builder) -> Result:
+    green, output = build(project, builds)
+    if not green:
+        return Result(task.id, False, False, [f"dbt build failed:\n{output[-2000:]}"])
+    problems = _compare(task, project / _database(task))
     return Result(task.id, True, not problems, problems)
 
 

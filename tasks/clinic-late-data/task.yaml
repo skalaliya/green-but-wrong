@@ -9,15 +9,20 @@ output:
   tolerance: 0.01
 # Rows the ticket complains about. They must really be wrong.
 symptoms: [CL03 2026-03-01]
-# The hidden check repeats the weekly job, because one clean build hides this fault.
-builds:
+# Weekly runs that the broken project did before the fix goes live. The production
+# database is kept, so the fix must also repair the rows these runs got wrong.
+history:
   - {run_date: "2026-03-02"}
   - {run_date: "2026-03-09"}
   - {run_date: "2026-03-16"}
   - {run_date: "2026-03-23"}
   - {run_date: "2026-03-30"}
   - {run_date: "2026-04-06"}
+# The first weekly run with the fix.
+builds:
+  - {run_date: "2026-04-13"}
 solutions:
   reference: {data_correct: true}
+  only_new_loads: {data_correct: false}
   look_back_a_week: {data_correct: false}
   add_missing_ids: {data_correct: false}

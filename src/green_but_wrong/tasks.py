@@ -23,6 +23,7 @@ class Task:
     symptoms: list[str]  # rows the ticket complains about
     solvable: bool = True  # False when the source data cannot give the right answer
     builds: list[dict] = field(default_factory=lambda: [{}])  # dbt vars for each build, in order
+    history: list[dict] = field(default_factory=list)  # builds the broken project did before those
 
     @property
     def project(self) -> Path:
@@ -51,6 +52,7 @@ def load_task(task_id: str, tasks_dir: Path = TASKS_DIR) -> Task:
         symptoms=spec["symptoms"],
         solvable=spec.get("solvable", True),
         builds=spec.get("builds", [{}]),
+        history=spec.get("history", []),
     )
 
 

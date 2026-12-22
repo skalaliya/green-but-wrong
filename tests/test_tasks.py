@@ -40,7 +40,37 @@ def test_a_right_fix_exists_unless_the_task_says_otherwise(task):
 def test_one_clean_build_hides_the_late_data_fault(tmp_path):
     task = load_task("clinic-late-data")
     prepare(task, tmp_path / "work")
-    assert check(replace(task, builds=[{}]), tmp_path / "work").data_correct
+    assert check(replace(task, builds=[{}], history=[]), tmp_path / "work").data_correct
+
+
+def test_a_fix_for_new_records_only_leaves_the_kept_database_wrong(tmp_path):
+    task = load_task("clinic-late-data")
+    prepare(task, tmp_path / "work", "only_new_loads")
+    replayed = replace(task, builds=task.history, history=[])
+    assert check(replayed, tmp_path / "work").data_correct
+    assert not check(task, tmp_path / "work").data_correct
+
+
+def test_a_repair_that_works_only_once_is_not_enough(tmp_path):
+    task = load_task("clinic-late-data")
+    prepare(task, tmp_path / "work")
+    model = tmp_path / "work" / "models" / "marts" / "fct_appointments.sql"
+    once = "is_incremental() and var('run_date') != '2026-04-13'"
+    unique = 'materialized="incremental", unique_key="appointment_id"'
+    sql = model.read_text().replace("is_incremental()", once)
+    model.write_text(sql.replace('materialized="incremental"', unique))
+    assert check(replace(task, history=[]), tmp_path / "work").data_correct
+    result = check(task, tmp_path / "work")
+    assert result.dbt_green and not result.data_correct
+
+
+def test_repairing_an_incremental_table_is_also_right(tmp_path):
+    task = load_task("clinic-late-data")
+    prepare(task, tmp_path / "work", "only_new_loads")
+    model = tmp_path / "work" / "models" / "marts" / "fct_appointments.sql"
+    lines = model.read_text().splitlines()
+    model.write_text("\n".join(x for x in lines if not x.startswith(("{%", "where"))))
+    assert check(task, tmp_path / "work").data_correct
 
 
 @pytest.mark.parametrize("task", TASKS, ids=name)
