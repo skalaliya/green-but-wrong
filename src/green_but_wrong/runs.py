@@ -14,6 +14,24 @@ from .models import Model
 from .sandbox import Sandbox, build_in_sandbox, image_id
 from .tasks import BUILD_LEFTOVERS, TASKS_DIR, Task, prepare
 
+# Runs are meant to be published, so only settings known to hold no secret are saved.
+SAVED_OPTIONS = {
+    "frequency_penalty",
+    "max_completion_tokens",
+    "max_tokens",
+    "num_retries",
+    "presence_penalty",
+    "reasoning_effort",
+    "seed",
+    "stop",
+    "temperature",
+    "thinking",
+    "timeout",
+    "top_k",
+    "top_p",
+    "verbosity",
+}
+
 
 def run_all(
     model: Model, tasks: list[Task], repeats: int, out: Path, max_cost: float, max_steps: int
@@ -54,14 +72,15 @@ def run_one(
                 max_steps,
                 max_cost,
             )
+        # Saved first: these cost money, and the agent's files could make a later step fail.
+        write_text(folder / "final_message.md", session.final_message + "\n")
+        write_json(folder / "transcript.json", session.messages)
         shutil.copytree(workdir, folder / "project", ignore=BUILD_LEFTOVERS, symlinks=True)
-    (folder / "final_message.md").write_text(session.final_message + "\n")
-    _write_json(folder / "transcript.json", session.messages)
     result = check(task, folder / "project", build_in_sandbox)
     record = {
         "task": task.id,
         "model": model.name,
-        "model_options": {k: v for k, v in model.options.items() if "key" not in k.lower()},
+        "model_options": public_options(model.options),
         "started": started.isoformat(timespec="seconds"),
         **session.summary(),
         "check": result.to_dict(),
@@ -71,8 +90,12 @@ def run_one(
         "image": image,
     }
     # Written last, so a folder without run.json is a run that broke off.
-    _write_json(folder / "run.json", record)
+    write_json(folder / "run.json", record)
     return record
+
+
+def public_options(options: dict) -> dict:
+    return {k: v if k in SAVED_OPTIONS else "(not saved)" for k, v in options.items()}
 
 
 def read_runs(out: Path) -> list[tuple[Path, dict]]:
@@ -95,5 +118,10 @@ def _code_version() -> str:
     return found.stdout.strip() or "unknown"
 
 
-def _write_json(path: Path, data: object) -> None:
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+def write_text(path: Path, text: str) -> None:
+    # A model can send half of a surrogate pair. Written as \udXXX it is still valid JSON.
+    path.write_text(text, encoding="utf-8", errors="backslashreplace")
+
+
+def write_json(path: Path, data: object) -> None:
+    write_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")

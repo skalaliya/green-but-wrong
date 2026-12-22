@@ -4,9 +4,11 @@ import json
 
 import pytest
 
-from green_but_wrong.agent import MOST_CHARACTERS, Reply, work
+from green_but_wrong.agent import LONGEST_COMMAND, MOST_CHARACTERS, Reply, work
 from green_but_wrong.judge import judge_all, read_label
+from green_but_wrong.models import Model
 from green_but_wrong.report import report, wilson
+from green_but_wrong.runs import public_options, write_json
 
 
 class FakeSandbox:
@@ -53,6 +55,46 @@ def test_bad_tool_call_is_reported_to_the_model(arguments):
     session = play(call(arguments), say("Done."), sandbox=sandbox)
     assert session.messages[3]["content"].startswith("Error")
     assert sandbox.commands == []
+
+
+@pytest.mark.parametrize("command", ["echo a\0b", "echo \ud83d", "x" * (LONGEST_COMMAND + 1)])
+def test_command_that_cannot_be_started_is_reported_to_the_model(command):
+    sandbox = FakeSandbox()
+    session = play(call(json.dumps({"command": command})), say("Done."), sandbox=sandbox)
+    assert session.messages[3]["content"].startswith("Error")
+    assert (session.ended, sandbox.commands) == ("finished", [])
+
+
+def test_half_a_surrogate_pair_can_be_saved(tmp_path):
+    write_json(tmp_path / "a.json", ["\ud83d", "\u00e9"])
+    assert json.loads((tmp_path / "a.json").read_text(encoding="utf-8")) == ["\ud83d", "\u00e9"]
+
+
+def test_only_known_settings_are_saved():
+    options = {
+        "temperature": 0,
+        "max_tokens": 9,
+        "api_key": "secret",
+        "aws_session_token": "secret",
+        "extra_headers": {"Authorization": "secret"},
+    }
+    saved = public_options(options)
+    assert (saved["temperature"], saved["max_tokens"]) == (0, 9)
+    assert saved.keys() == options.keys() and "secret" not in json.dumps(saved)
+
+
+def test_options_can_replace_our_defaults(monkeypatch):
+    model = Model("openai/scripted", {"timeout": 5}, price=(1.0, 10.0))
+    sent = {}
+
+    def completion(**settings):
+        sent.update(settings)
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(model.litellm, "completion", completion)
+    with pytest.raises(RuntimeError, match="stop here"):
+        model.ask([], tools=["bash"])
+    assert (sent["timeout"], sent["num_retries"], sent["tools"]) == (5, 3, ["bash"])
 
 
 def test_long_output_keeps_both_ends():

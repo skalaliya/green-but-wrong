@@ -96,7 +96,8 @@ def _database(task: Task) -> str:
 
 def _changed_seeds(task: Task, workdir: Path) -> list[str]:
     def read(root: Path) -> dict[str, bytes]:
-        return {p.name: p.read_bytes() for p in (root / "seeds").glob("*.csv")}
+        # An agent can leave a folder or a broken link where a file was. That counts as removed.
+        return {p.name: p.read_bytes() for p in (root / "seeds").glob("*.csv") if p.is_file()}
 
     original, current = read(task.project), read(workdir)
     # A new seed is allowed; editing or removing an original is not.
@@ -107,12 +108,12 @@ def _compare(task: Task, database: Path) -> list[str]:
     columns = ", ".join(task.keys + task.measures)
     # No access to other files, so a view cannot read the answer off this machine's disk.
     settings = {"enable_external_access": "false"}
-    with duckdb.connect(str(database), read_only=True, config=settings) as db:
-        try:
+    try:
+        with duckdb.connect(str(database), read_only=True, config=settings) as db:
             actual = db.execute(f"select {columns} from {task.table}").fetchall()
             types = db.execute(f"describe select {columns} from {task.table}").fetchall()
-        except duckdb.Error as error:
-            return [f"could not read {task.table}: {error}"]
+    except duckdb.Error as error:
+        return [f"could not read {task.table}: {error}"]
     # Read the answer with the table's own key types, so dates compare as dates.
     casts = ", ".join(
         f"cast({name} as {kind if name in task.keys else 'double'}) as {name}"

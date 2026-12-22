@@ -104,6 +104,7 @@ def test_a_whole_run_from_ticket_to_report(tmp_path):
     server = HTTPServer(("127.0.0.1", 0), Provider)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     options = {"api_base": f"http://127.0.0.1:{server.server_port}/v1", "api_key": "secret-value"}
+    options["extra_headers"] = {"X-Auth": "secret-value"}
     model = Model("openai/scripted", options, price=(1.0, 10.0))
     spent = run_all(model, [load_task("wells-mixed-units")], 1, tmp_path, 1.0, 10)
     judge_all(model, tmp_path, 1.0)

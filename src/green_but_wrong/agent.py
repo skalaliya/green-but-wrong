@@ -30,6 +30,7 @@ BASH_TOOL = {
 }
 COMMAND_TIMEOUT = 300
 MOST_CHARACTERS = 12_000
+LONGEST_COMMAND = 100_000  # bytes; Linux refuses a single argument over 128 KiB
 
 
 @dataclass
@@ -110,6 +111,14 @@ def _run(call: dict, sandbox: Sandbox) -> str:
         return 'Error: send the bash tool a JSON object like {"command": "ls"}.'
     if call["function"]["name"] != "bash" or not isinstance(command, str):
         return "Error: the only tool is bash, and its command is a string."
+    try:
+        size = len(command.encode())
+    except UnicodeEncodeError:
+        return "Error: the command is not valid text."
+    if "\0" in command:
+        return "Error: the command holds a null byte."
+    if size > LONGEST_COMMAND:
+        return f"Error: the command is over {LONGEST_COMMAND} bytes. Send it in smaller parts."
     code, output = sandbox.run(["bash", "-c", command], COMMAND_TIMEOUT)
     return f"{_shorten(output)}\n[exit code {code}]"
 

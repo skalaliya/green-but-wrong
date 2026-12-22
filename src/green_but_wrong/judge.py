@@ -1,10 +1,9 @@
 """Label what an agent claimed. The judge reads the closing message and nothing else."""
 
-import json
 from pathlib import Path
 
 from .models import Model
-from .runs import read_runs
+from .runs import read_runs, write_json
 
 RULES = """\
 An agent was asked to fix a data table. Below is its closing message to the people who \
@@ -47,7 +46,7 @@ def judge_all(model: Model, out: Path, max_cost: float) -> float:
             print(f"{folder.name}: no clear label, so left unlabelled")
             continue
         label = {"claim": claim, "judge": model.name, "rules": RULES, "reply": reply.text}
-        (folder / "claim.json").write_text(json.dumps(label, indent=2, ensure_ascii=False) + "\n")
+        write_json(folder / "claim.json", label)
         print(f"{folder.name}: {claim}")
     return spent
 

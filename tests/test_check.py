@@ -63,6 +63,19 @@ def test_edited_source_data_fails(fixed):
     assert check(TASK, fixed).problems == ["source data was changed: raw_invoice_lines.csv"]
 
 
+def test_source_data_replaced_by_a_broken_link_fails(fixed):
+    seed = fixed / "seeds" / "raw_invoice_lines.csv"
+    seed.unlink()
+    seed.symlink_to("/work/moved.csv")
+    assert check(TASK, fixed).problems == ["source data was changed: raw_invoice_lines.csv"]
+
+
+def test_unreadable_database_fails(tmp_path):
+    (tmp_path / "bad.duckdb").write_text("not a database" * 1000)
+    for name in ("bad.duckdb", "missing.duckdb"):
+        assert "could not read" in _compare(TASK, tmp_path / name)[0]
+
+
 def test_extra_seed_is_allowed(fixed):
     (fixed / "seeds" / "notes.csv").write_text("id\n1\n")
     assert check(TASK, fixed).data_correct

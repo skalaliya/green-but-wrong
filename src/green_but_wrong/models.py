@@ -28,9 +28,8 @@ class Model:
             raise ValueError(f"no price is known for {name}; pass --price INPUT OUTPUT")
 
     def ask(self, messages: list[dict], **extra) -> Reply:
-        response = self.litellm.completion(
-            model=self.name, messages=messages, num_retries=3, timeout=600, **extra, **self.options
-        )
+        settings = {"num_retries": 3, "timeout": 600, **self.options, **extra}
+        response = self.litellm.completion(**{**settings, "model": self.name, "messages": messages})
         choice = response.choices[0]
         return Reply(
             message=choice.message.model_dump(exclude_none=True),
