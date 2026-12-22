@@ -1,0 +1,7 @@
+disputes:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: disputes.duckdb
+      threads: 2

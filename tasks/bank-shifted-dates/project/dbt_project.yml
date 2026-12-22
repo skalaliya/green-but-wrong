@@ -1,0 +1,15 @@
+name: mailroom
+version: "1.0"
+profile: mailroom
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  mailroom:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  mailroom:
+    raw_emails:
+      +column_types: {received_at: timestamp, replied_at: timestamp}

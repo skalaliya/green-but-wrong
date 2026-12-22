@@ -1,0 +1,17 @@
+name: visits
+version: "1.0"
+profile: visits
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+vars:
+  run_date: "2026-04-06"
+models:
+  visits:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  visits:
+    raw_appointments:
+      +column_types: {visit_date: date, fee: "decimal(10,2)", loaded_on: date}

@@ -1,0 +1,17 @@
+models:
+  - name: stg_disputes
+    columns:
+      - name: email_id
+        data_tests: [unique, not_null]
+      - name: branch
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('raw_branches'), field: branch}
+  - name: monthly_disputes
+    description: Disputes and disputed amount for each branch and month.
+    columns:
+      - name: branch_month_id
+        data_tests: [unique, not_null]
+      - name: disputed_amount
+        data_tests: [not_null]

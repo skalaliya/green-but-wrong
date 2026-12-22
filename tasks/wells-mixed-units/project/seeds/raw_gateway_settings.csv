@@ -1,0 +1,6 @@
+gateway_id,unit,valid_from,valid_to
+GW-1,psi,2025-03-01,
+GW-2,psi,2025-03-01,2026-01-19
+GW-2,kPa,2026-01-20,
+GW-3,kPa,2025-06-01,
+GW-4,kPa,2025-06-01,

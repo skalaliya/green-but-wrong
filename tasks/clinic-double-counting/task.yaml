@@ -8,6 +8,8 @@ output:
   keys: [clinic_id, revenue_month]
   measures: [invoice_lines, gross_revenue, net_revenue]
   tolerance: 1.00
+# Rows the ticket complains about. They must really be wrong.
+symptoms: [CL01 2026-01-01, CL02 2026-02-01, CL03 2026-03-01, CL04 2026-03-01]
 # Each solution is copied over the broken project. dbt stays green for all of them.
 solutions:
   reference: {data_correct: true}

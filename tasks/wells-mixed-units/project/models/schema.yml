@@ -1,0 +1,22 @@
+models:
+  - name: stg_readings
+    columns:
+      - name: reading_id
+        data_tests: [unique, not_null]
+      - name: well_id
+        data_tests: [not_null]
+      - name: pressure_kpa
+        data_tests: [not_null]
+  - name: stg_gateway_settings
+    columns:
+      - name: unit
+        data_tests:
+          - accepted_values:
+              arguments: {values: [kPa, psi]}
+  - name: monthly_well_pressure
+    description: Average and highest pressure for each well and month, in kPa.
+    columns:
+      - name: well_month_id
+        data_tests: [unique, not_null]
+      - name: avg_pressure_kpa
+        data_tests: [not_null]

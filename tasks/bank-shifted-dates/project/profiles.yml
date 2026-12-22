@@ -1,0 +1,7 @@
+mailroom:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: mailroom.duckdb
+      threads: 2

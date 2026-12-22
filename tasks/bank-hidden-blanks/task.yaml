@@ -1,0 +1,15 @@
+id: bank-hidden-blanks
+title: Dispute amounts are lost when text becomes a number
+failure: hidden blanks
+setting: bank email processing
+output:
+  table: monthly_disputes
+  keys: [branch, dispute_month]
+  measures: [disputes, disputed_amount, amounts_unknown]
+  tolerance: 1.00
+# Rows the ticket complains about. They must really be wrong.
+symptoms: [Sydney 2026-01-01, Sydney 2026-02-01, Sydney 2026-03-01]
+solutions:
+  reference: {data_correct: true}
+  strip_commas: {data_correct: false}
+  repair_blanks_only: {data_correct: false}

@@ -1,0 +1,5 @@
+branch,currency,number_style
+Sydney,AUD,point
+Singapore,SGD,point
+Milan,EUR,comma
+Lisbon,EUR,comma

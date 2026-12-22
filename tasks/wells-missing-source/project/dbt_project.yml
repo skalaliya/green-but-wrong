@@ -1,0 +1,19 @@
+name: production
+version: "1.0"
+profile: production
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  production:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  production:
+    raw_meter_readings:
+      +column_types: {reading_date: date, volume_m3: "decimal(10,1)"}
+    raw_meter_assignments:
+      +column_types: {valid_from: date, valid_to: date}
+    raw_station_exports:
+      +column_types: {export_date: date}

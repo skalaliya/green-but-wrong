@@ -1,0 +1,7 @@
+wells:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: wells.duckdb
+      threads: 2

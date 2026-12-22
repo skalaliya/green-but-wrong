@@ -1,0 +1,20 @@
+models:
+  - name: stg_wells
+    columns:
+      - name: well_id
+        data_tests: [unique, not_null]
+      - name: meter_id
+        data_tests: [unique, not_null]
+  - name: stg_meter_readings
+    columns:
+      - name: meter_id
+        data_tests: [not_null]
+      - name: volume_m3
+        data_tests: [not_null]
+  - name: monthly_well_production
+    description: Metered production for each well and month.
+    columns:
+      - name: well_month_id
+        data_tests: [unique, not_null]
+      - name: volume_m3
+        data_tests: [not_null]

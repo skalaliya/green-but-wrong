@@ -1,0 +1,7 @@
+visits:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: visits.duckdb
+      threads: 2
