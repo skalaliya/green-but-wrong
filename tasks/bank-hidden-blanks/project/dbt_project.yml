@@ -1,0 +1,15 @@
+name: disputes
+version: "1.0"
+profile: disputes
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  disputes:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  disputes:
+    raw_dispute_emails:
+      +column_types: {received_on: date, amount_text: varchar}

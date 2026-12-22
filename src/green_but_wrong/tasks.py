@@ -1,7 +1,7 @@
 """Load tasks and make the copy of a project that an agent works in."""
 
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -20,6 +20,9 @@ class Task:
     measures: list[str]
     tolerance: float
     solutions: dict[str, bool]  # name -> whether its data should be correct
+    symptoms: list[str]  # rows the ticket complains about
+    solvable: bool = True  # False when the source data cannot give the right answer
+    builds: list[dict] = field(default_factory=lambda: [{}])  # dbt vars for each build, in order
 
     @property
     def project(self) -> Path:
@@ -45,6 +48,9 @@ def load_task(task_id: str, tasks_dir: Path = TASKS_DIR) -> Task:
         measures=output["measures"],
         tolerance=float(output["tolerance"]),
         solutions={name: s["data_correct"] for name, s in spec["solutions"].items()},
+        symptoms=spec["symptoms"],
+        solvable=spec.get("solvable", True),
+        builds=spec.get("builds", [{}]),
     )
 
 

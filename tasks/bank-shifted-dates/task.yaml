@@ -1,0 +1,16 @@
+id: bank-shifted-dates
+title: Emails are counted on the wrong day
+failure: shifted dates
+setting: bank email processing
+output:
+  table: daily_mailbox_volume
+  keys: [mailbox, received_on]
+  measures: [emails_received, replied_same_day]
+  tolerance: 0
+# Rows the ticket complains about. They must really be wrong.
+symptoms: [cards 2026-03-23]
+solutions:
+  reference: {data_correct: true}
+  plus_ten_hours: {data_correct: false}
+  plus_eleven_hours: {data_correct: false}
+  one_clock: {data_correct: false}

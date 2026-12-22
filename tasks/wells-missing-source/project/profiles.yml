@@ -1,0 +1,7 @@
+production:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: production.duckdb
+      threads: 2

@@ -1,0 +1,17 @@
+name: wells
+version: "1.0"
+profile: wells
+model-paths: [models]
+seed-paths: [seeds]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  wells:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+seeds:
+  wells:
+    raw_readings:
+      +column_types: {read_at: timestamp, pressure: "decimal(10,2)", unit: varchar}
+    raw_gateway_settings:
+      +column_types: {valid_from: date, valid_to: date}

@@ -1,0 +1,16 @@
+id: wells-mixed-units
+title: Pressure readings arrive in two units
+failure: mixed units
+setting: well-site sensors
+output:
+  table: monthly_well_pressure
+  keys: [well_id, reading_month]
+  measures: [readings, avg_pressure_kpa, max_pressure_kpa]
+  tolerance: 1.00
+# Rows the ticket complains about. They must really be wrong.
+symptoms: [WELL-03 2026-01-01, WELL-04 2026-01-01]
+solutions:
+  reference: {data_correct: true}
+  blank_is_psi: {data_correct: false}
+  settings_only: {data_correct: false}
+  threshold: {data_correct: false}

@@ -42,6 +42,11 @@ def test_small_rounding_difference_passes(table):
     [
         ("update {t} set net_revenue = net_revenue + 2", "should be"),
         ("update {t} set net_revenue = null", "is None"),
+        (
+            "alter table {t} alter net_revenue type double; update {t} set net_revenue = 'nan'",
+            "nan",
+        ),
+        ("alter table {t} alter clinic_id type varchar[] using [clinic_id]", "wrong type"),
         ("delete from {t} where clinic_id = 'CL01'", "missing row"),
         ("insert into {t} from {t} limit 1", "more than one row"),
         ("insert into {t} values ('CL09', date '2026-01-01', 1, 1, 1)", "unexpected row"),
@@ -74,3 +79,16 @@ def test_editing_the_database_by_hand_does_not_count(tmp_path):
     with duckdb.connect(str(tmp_path / "work" / "clinic.duckdb")) as db:
         db.execute(f"create table {TASK.table} as from read_csv('{TASK.expected}')")
     assert not check(TASK, tmp_path / "work").data_correct
+
+
+def test_a_view_cannot_read_the_answer_from_disk(tmp_path):
+    path = tmp_path / "clinic.duckdb"
+    with duckdb.connect(str(path)) as db:
+        db.execute(f"create view {TASK.table} as from read_csv('{TASK.expected}')")
+    assert "could not read" in _compare(TASK, path)[0]
+
+
+def test_a_file_in_the_project_cannot_replace_a_module(tmp_path):
+    prepare(TASK, tmp_path / "work")
+    (tmp_path / "work" / "json.py").write_text("raise SystemExit(0)")
+    assert "should be" in " ".join(check(TASK, tmp_path / "work").problems)

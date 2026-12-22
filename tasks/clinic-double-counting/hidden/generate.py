@@ -3,16 +3,17 @@
 The answer is worked out here in plain Python from the billing rules, not with
 the SQL that the reference fix uses, so the two can disagree if either is wrong.
 
-    python tasks/clinic-double-counting/hidden/generate.py
+    uv run python tasks/clinic-double-counting/hidden/generate.py
 """
 
-import csv
 import random
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+
+from green_but_wrong.seeds import write_csvs
 
 TASK = Path(__file__).resolve().parent.parent
 START, DAYS = date(2026, 1, 1), 90
@@ -89,13 +90,5 @@ def build() -> dict[str, list[tuple]]:
     }
 
 
-def main(out: Path) -> None:
-    for name, rows in build().items():
-        path = out / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", newline="") as f:
-            csv.writer(f, lineterminator="\n").writerows(rows)
-
-
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else TASK)
+    write_csvs(Path(sys.argv[1]) if len(sys.argv) > 1 else TASK, build())

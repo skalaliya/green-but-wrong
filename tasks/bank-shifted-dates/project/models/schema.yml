@@ -1,0 +1,18 @@
+models:
+  - name: stg_emails
+    columns:
+      - name: email_id
+        data_tests: [unique, not_null]
+      - name: mailbox
+        data_tests:
+          - accepted_values:
+              arguments: {values: [cards, loans, disputes]}
+      - name: received_at
+        data_tests: [not_null]
+  - name: daily_mailbox_volume
+    description: Emails received by each mailbox on each day.
+    columns:
+      - name: mailbox_day_id
+        data_tests: [unique, not_null]
+      - name: emails_received
+        data_tests: [not_null]
